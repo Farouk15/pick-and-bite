@@ -26,9 +26,47 @@ once (it adds meal reviews), then `msa-pickup/migrations/2026-12-17_app_features
 favourites, diet tags, photos), then `msa-pickup/migrations/2026-12-18_wallet_groups_issues.sql` (wallet, group orders,
 problem reports). A fresh import of `MSA-PickUp.sql` already has all of them.
 
+## On an iPhone as a real app (.ipa)
+
+iPhone apps can only be compiled on a Mac, so GitHub builds it on a cloud Mac: the private repository
+`Farouk15/pick-and-bite` runs `.github/workflows/iphone.yml` after every push to `main` (or from its **Actions** tab,
+**Run workflow**), in about 10 minutes. Download it with `gh run download -n PickAndBite-ipa` (or from the finished run's
+page) and you have `PickAndBite.ipa`.
+
+Install it from Windows with **Sideloadly** (sideloadly.io), which needs **iTunes** and **iCloud** from Apple's website
+(not the Microsoft Store ones):
+
+1. Connect the iPhone with a USB cable, unlock it and tap **Trust**.
+2. In Sideloadly drag in `PickAndBite.ipa`, type your Apple ID and click **Start**.
+3. First time only, on the iPhone: **Settings > Privacy & Security > Developer Mode** on (it restarts), then
+   **Settings > General > VPN & Device Management** > your Apple ID > **Trust**.
+4. Open Pick & Bite and tap **Allow** when it asks to find devices on your local network (then **Try again** if it
+   could not find the server yet). The iPhone must be on the same Wi-Fi as the computer running XAMPP.
+
+With a free Apple ID the app stops opening after 7 days: connect the iPhone and click **Start** in Sideloadly again.
+Unlike the web app, this version has the QR scanner, the share sheet and "order ready" notifications.
+
+### Demo for friends (no server, no Wi-Fi)
+
+The same run also builds `PickAndBite-Demo.ipa` (`gh run download -n PickAndBite-Demo-ipa`): the whole app with the
+server inside it (`lib/demo`, built with `--dart-define=DEMO=true`), so it works anywhere, even offline. It starts from
+the sample data in `assets/demo/seed.json` (the trucks, menus, reviews and orders of the database, with the dates moved
+up to today) and keeps each phone's own orders and changes on that phone. A placed order moves on by itself
+(preparing after 15 seconds, ready after 45 seconds, collected after 5 minutes), unless a truck account changes it.
+
+- Every sample account uses the password `password123`: student `student1@msa.edu.eg`, truck `admin_smash`, super admin
+  `superadmin`. The sign-in page has **Fill in a sample account**; anyone can also create an account.
+- Each student starts with 500 EGP in the wallet and every truck takes the promo code `WELCOME10`.
+- **Start the demo again** under the sign-in form deletes the changes. Meal photos cannot be uploaded in the demo.
+- Friends install it like above, each with their own Apple ID in Sideloadly (7 days, then **Start** again). It has its
+  own bundle id, so it sits next to the real app.
+
+After changing the database, refresh the sample data with `C:\xampp\php\php.exe tools\export_demo_seed.php
+assets\demo\seed.json` (read-only; accounts whose password is not `password123` cannot sign in to the demo).
+
 ## On an iPhone (web app with a Home Screen icon)
 
-Without a Mac the app cannot be installed on an iPhone as an iOS app, so it also runs as a web app from your computer.
+No cable or Apple ID needed: the app also runs as a web app from your computer.
 
 1. Build it and copy it into XAMPP (run in this folder; `MSYS_NO_PATHCONV=1` only matters in Git Bash):
    ```
@@ -119,6 +157,8 @@ Demo accounts (password `password123`): `student1@msa.edu.eg`, `admin_smash`, `s
 | `lib/screens/admin.dart` | Truck admin: orders and pickup scan, stats, menu with photos, reviews, offers |
 | `lib/screens/super_admin.dart` | Super admin |
 | `lib/screens/cards.dart` | Cards used on several screens |
+| `lib/demo/` | The demo build's server inside the app: the PHP API in Dart (`demo_server.dart`), the chatbot (`demo_chat.dart`), its tables (`demo_db.dart`) |
+| `assets/demo/seed.json`, `tools/export_demo_seed.php` | The demo's sample data and the script that exports it from the database |
 
 ## For your presentation
 

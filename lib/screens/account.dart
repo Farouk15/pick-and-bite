@@ -1,5 +1,6 @@
 // Connect to the server, sign in, create an account, profile.
 import '../api.dart';
+import '../demo/demo_server.dart' show kDemo, demoLogins;
 import '../ui.dart';
 import 'cards.dart';
 import 'leaderboard.dart';
@@ -110,6 +111,22 @@ class _LoginPageState extends State<LoginPage> {
     toast(t('Welcome, {name}', {'name': app.firstName}));
   }
 
+  /// Demo build: fills in the sample account of the chosen type.
+  void _fillDemoAccount() => setState(() {
+        final (login, password) = demoLogins[_role]!;
+        _login.text = login;
+        _password.text = password;
+      });
+
+  Future<void> _resetDemo() async {
+    if (!await confirm(context, t('Start the demo again?'), t('Your orders and changes in this demo are deleted.'),
+        t('Start again'), t('Keep them'))) {
+      return;
+    }
+    await app.resetDemo();
+    toast(t('The demo starts again from the beginning.'));
+  }
+
   @override
   Widget build(BuildContext context) => _FormFrame(
         below: [
@@ -117,6 +134,7 @@ class _LoginPageState extends State<LoginPage> {
             LinkButton(t('Create account'), () => open<void>(context, const RegisterPage())),
             LinkButton(t('Browse first'), () => Navigator.maybePop(context)),
           ]),
+          if (kDemo) Center(child: LinkButton(t('Start the demo again'), _resetDemo)),
         ],
         children: [
           Text(t('Sign in'), style: headline.copyWith(fontSize: 24)),
@@ -128,6 +146,12 @@ class _LoginPageState extends State<LoginPage> {
               keyboard: _role == 'user' ? TextInputType.emailAddress : TextInputType.text),
           Field(t('Password'), _password, hidden: true),
           SubmitButton(t('Sign in'), _signIn),
+          if (kDemo) ...[
+            gap(8),
+            Text(t('Demo version: no server needed. Every sample account uses the password password123.'),
+                style: soft, textAlign: TextAlign.center),
+            Center(child: LinkButton(t('Fill in a sample account'), _fillDemoAccount)),
+          ],
         ],
       );
 }

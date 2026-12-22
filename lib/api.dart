@@ -8,6 +8,8 @@ import 'package:flutter/widgets.dart' show WidgetsBinding;
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'demo/demo_db.dart' show DemoDb;
+import 'demo/demo_server.dart';
 import 'i18n.dart';
 import 'server.dart';
 
@@ -104,7 +106,9 @@ class AppState extends ChangeNotifier {
           ? WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.dark
           : theme == 'dark';
       _systemBars();
-      if (!await findServer()) {
+      if (kDemo) {
+        server = 'demo'; // the demo build answers inside the app (lib/demo), with no server to find
+      } else if (!await findServer()) {
         server = ''; // show the Connect screen with its Try again button
         return;
       }
@@ -119,6 +123,15 @@ class AppState extends ChangeNotifier {
   }
 
   void reloadScreens() => refresh.value++;
+
+  /// Demo build: throws away the friends' changes and starts again from the sample data.
+  Future<void> resetDemo() async {
+    await DemoDb.forget(_prefs);
+    DemoServer.forgetShared();
+    token = '';
+    await get('cart');
+    reloadScreens();
+  }
 
   Future<void> setLanguage(String code) async {
     if (code == lang) return;
@@ -222,13 +235,14 @@ class AppState extends ChangeNotifier {
 
   Map<String, String> get _headers => token.isEmpty ? {} : {'X-Auth-Token': token};
 
-  Future<Json> get(String action, [Map<String, String> query = const {}]) =>
-      _call(action, () => http.get(_url(action, query), headers: _headers));
+  Future<Json> get(String action, [Map<String, String> query = const {}]) => _call(
+      action, () => kDemo ? _demo('GET', action, query: query) : http.get(_url(action, query), headers: _headers));
 
-  Future<Json> post(String action, [Map<String, String> body = const {}]) =>
-      _call(action, () => http.post(_url(action), headers: _headers, body: body));
+  Future<Json> post(String action, [Map<String, String> body = const {}]) => _call(
+      action, () => kDemo ? _demo('POST', action, body: body) : http.post(_url(action), headers: _headers, body: body));
 
   Future<Json> upload(String action, Map<String, String> body, String field, Uint8List bytes) => _call(action, () async {
+        if (kDemo) return _demo('POST', action, body: body, file: bytes);
         final request = http.MultipartRequest('POST', _url(action))
           ..headers.addAll(_headers)
           ..fields.addAll(body)
@@ -237,12 +251,18 @@ class AppState extends ChangeNotifier {
       });
 
   Future<Uint8List> image(String action, Map<String, String> query) async {
-    final response = await _send(() => http.get(_url(action, query), headers: _headers));
+    final response =
+        await _send(() => kDemo ? _demo('GET', action, query: query) : http.get(_url(action, query), headers: _headers));
     if (response.statusCode != 200) {
       throw ApiException(t('The screenshot could not be loaded.'), response.statusCode);
     }
     return response.bodyBytes;
   }
+
+  /// The demo build's server, inside the app.
+  static Future<http.Response> _demo(String method, String action,
+          {Map<String, String> query = const {}, Map<String, String> body = const {}, Uint8List? file}) async =>
+      (await DemoServer.shared()).handle(method, action, query: query, body: body, file: file);
 
   Future<http.Response> _send(Future<http.Response> Function() request) async {
     try {

@@ -2,6 +2,8 @@
 # can only be compiled on a Mac. It runs after every push to main, or from the Actions tab
 # (Run workflow). Download "PickAndBite-ipa" from the finished run and install the .ipa with
 # Sideloadly, which signs it with your Apple ID. See "On an iPhone" in README.md.
+# The same run also makes "PickAndBite-Demo-ipa": the demo for friends, with the sample data
+# inside the app and no server (--dart-define=DEMO=true, see lib/demo).
 name: iPhone app
 
 on:
@@ -42,4 +44,23 @@ jobs:
         with:
           name: PickAndBite-ipa
           path: PickAndBite.ipa
+          retention-days: 30
+
+      - run: flutter test
+
+      # The demo: its own bundle id, so it can sit next to the real app on one iPhone.
+      - name: Build and pack the demo .ipa
+        run: |
+          flutter test --dart-define=DEMO=true test/demo_app_test.dart
+          flutter build ios --release --no-codesign --dart-define=DEMO=true
+          rm -rf Payload && mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.pickbite.pickAndBite.demo" Payload/Runner.app/Info.plist
+          zip -qry PickAndBite-Demo.ipa Payload
+          ls -lh PickAndBite-Demo.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PickAndBite-Demo-ipa
+          path: PickAndBite-Demo.ipa
           retention-days: 30

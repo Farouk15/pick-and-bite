@@ -186,6 +186,16 @@ const arabicTexts = <String, String>{
   // ----------------------------------------------------------- account
   'Create account': 'إنشاء حساب',
   'Browse first': 'تصفح أولاً',
+  'Demo version: no server needed. Every sample account uses the password password123.':
+      'نسخة تجريبية: لا تحتاج إلى خادم. كل الحسابات التجريبية كلمة مرورها password123.',
+  'Fill in a sample account': 'املأ حساباً تجريبياً',
+  'Start the demo again': 'ابدأ التجربة من جديد',
+  'Start the demo again?': 'تبدأ التجربة من جديد؟',
+  'Your orders and changes in this demo are deleted.': 'ستُحذف طلباتك وتغييراتك في هذه التجربة.',
+  'Start again': 'ابدأ من جديد',
+  'Keep them': 'احتفظ بها',
+  'The demo starts again from the beginning.': 'بدأت التجربة من جديد.',
+  'Meal photos cannot be changed in the demo.': 'لا يمكن تغيير صور الوجبات في النسخة التجريبية.',
   'Student': 'طالب',
   'Truck': 'مطعم',
   'Super': 'مشرف عام',
