@@ -1,0 +1,45 @@
+# Builds the iPhone app (an unsigned .ipa) on a Mac in GitHub's cloud, because iPhone apps
+# can only be compiled on a Mac. It runs after every push to main, or from the Actions tab
+# (Run workflow). Download "PickAndBite-ipa" from the finished run and install the .ipa with
+# Sideloadly, which signs it with your Apple ID. See "On an iPhone" in README.md.
+name: iPhone app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.7 # the same Flutter as on the PC
+          cache: true
+
+      - run: flutter pub get
+
+      # Release mode: a debug build would not open on an iPhone without Xcode attached.
+      - run: flutter build ios --release --no-codesign
+
+      - name: Pack the .ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry PickAndBite.ipa Payload
+          ls -lh PickAndBite.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PickAndBite-ipa
+          path: PickAndBite.ipa
+          retention-days: 30
