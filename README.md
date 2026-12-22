@@ -56,7 +56,8 @@ up to today) and keeps each phone's own orders and changes on that phone. A plac
 
 - Every sample account uses the password `password123`: student `student1@msa.edu.eg`, truck `admin_smash`, super admin
   `superadmin`. The sign-in page has **Fill in a sample account**; anyone can also create an account.
-- Each student starts with 500 EGP in the wallet and every truck takes the promo code `WELCOME10`.
+- Each sample student starts with 500 EGP in the wallet (new accounts top up) and every truck takes the promo code
+  `WELCOME10`.
 - **Start the demo again** under the sign-in form deletes the changes. Meal photos cannot be uploaded in the demo.
 - Friends install it like above, each with their own Apple ID in Sideloadly (7 days, then **Start** again). It has its
   own bundle id, so it sits next to the real app.
